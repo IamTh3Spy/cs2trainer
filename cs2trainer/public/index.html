@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CS2 Trainer Stats</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <style>
+    body {
+      font-family: "Segoe UI", sans-serif;
+      background-color: #121212;
+      color: #e0e0e0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+
+    .container {
+      display: flex;
+      flex-direction: row;
+      align-items: center;
+      background: #1e1e1e;
+      border: 1px solid #2f2f2f;
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 900px;
+      width: 90%;
+      box-shadow: 0 0 25px rgba(0, 0, 0, 0.3);
+      gap: 40px;
+    }
+
+    .player-profile {
+      text-align: center;
+      flex: 0 0 200px;
+    }
+
+    .player-profile img {
+      width: 150px;
+      height: 150px;
+      border-radius: 50%;
+      border: 3px solid #00aaff;
+      object-fit: cover;
+      box-shadow: 0 0 15px rgba(0, 170, 255, 0.5);
+    }
+
+    .player-profile h2 {
+      margin-top: 12px;
+      font-size: 20px;
+      color: #ffffff;
+    }
+
+    .stats {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 20px;
+    }
+
+    .stat {
+      background: #232323;
+      border: 1px solid #333;
+      border-radius: 14px;
+      padding: 15px;
+      text-align: center;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .stat:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 4px 20px rgba(0, 170, 255, 0.15);
+    }
+
+    .stat i {
+      font-size: 28px;
+      color: #00aaff;
+      margin-bottom: 8px;
+    }
+
+    .stat h3 {
+      margin: 6px 0;
+      font-size: 16px;
+      color: #ccc;
+    }
+
+    .stat p {
+      font-size: 20px;
+      font-weight: bold;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="player-profile">
+      <img id="avatar" src="" alt="Avatar del jugador" />
+      <h2 id="playerName">Cargando...</h2>
+    </div>
+    <div class="stats" id="stats">
+      <div class="stat"><i class="fas fa-crosshairs"></i><h3>Total Kills</h3><p id="totalKills">-</p></div>
+      <div class="stat"><i class="fas fa-skull"></i><h3>Total Deaths</h3><p id="totalDeaths">-</p></div>
+      <div class="stat"><i class="fas fa-bullseye"></i><h3>Headshots</h3><p id="totalHeadshots">-</p></div>
+      <div class="stat"><i class="fas fa-trophy"></i><h3>Victorias</h3><p id="totalWins">-</p></div>
+      <div class="stat"><i class="fas fa-balance-scale"></i><h3>K/D Ratio</h3><p id="kdRatio">-</p></div>
+      <div class="stat"><i class="fas fa-clock"></i><h3>Horas Jugadas</h3><p id="hoursPlayed">-</p></div>
+    </div>
+  </div>
+
+  <script>
+    async function cargarJugador() {
+      try {
+        const [playerRes, statsRes] = await Promise.all([
+          fetch('/api/player'),
+          fetch('/api/stats')
+        ]);
+
+        const playerData = await playerRes.json();
+        const statsData = await statsRes.json();
+
+        // Perfil
+        document.getElementById('avatar').src = playerData.avatarfull;
+        document.getElementById('playerName').textContent = playerData.personaname;
+
+        // Stats
+        document.getElementById('totalKills').textContent = statsData.totalKills;
+        document.getElementById('totalDeaths').textContent = statsData.totalDeaths;
+        document.getElementById('totalHeadshots').textContent = statsData.totalHeadshots;
+        document.getElementById('totalWins').textContent = statsData.totalWins;
+        document.getElementById('kdRatio').textContent = statsData.kdRatio;
+        document.getElementById('hoursPlayed').textContent = statsData.hoursPlayed + ' h';
+      } catch (err) {
+        console.error('Error al cargar datos:', err);
+        document.getElementById('stats').innerHTML = '<p>Error al cargar estadísticas.</p>';
+      }
+    }
+
+    cargarJugador();
+  </script>
+</body>
+</html>
